@@ -66,7 +66,14 @@ size(); addEventListener('resize', size); rain();
 $$('.card,.post,.start h2,.guides .row,.video>*,.follow .wrap>*:not(.phone),.contact>*,.portrait').forEach((el, i) => { el.classList.add('rv'); if (el.matches('.card,.post')) el.style.setProperty('--rd', `${(i % 3) * .08}s`); });
 const show = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; show.unobserve(e.target); if (e.target.matches('.talk')) setTimeout(() => e.target.classList.add('on'), still.matches ? 0 : 1100); else { e.target.classList.add('on'); setTimeout(() => e.target.classList.remove('rv', 'on'), 1300); } }), { threshold: .12 });
 $$('.rv,.talk').forEach(el => show.observe(el));
-new IntersectionObserver(([e]) => $('.wa').classList.toggle('on', !e.isIntersecting)).observe($('.hero'));
+// כפתור הוואטסאפ: במחשב מופיע אחרי הפתיחה. בטלפון רק כשגוללים למעלה, ולא ליד הטופס והסיום, שם כבר יש קישור לוואטסאפ
+const phone = matchMedia('(max-width: 959px)'), hero = $('.hero'), near = new Set();
+let lastY = scrollY, up = false;
+const wa = () => $('.wa').classList.toggle('on', phone.matches ? up && !near.size : !near.has(hero));
+const zone = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); wa(); });
+$$('.hero,#contact,#contact~section,footer').forEach(el => zone.observe(el));
+addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 8) return; up = y < lastY; lastY = y; wa(); }, { passive: true });
+phone.addEventListener('change', wa);
 
 /* וידאו */
 $('.cover').onclick = e => { e.currentTarget.remove(); $('.player video').play(); };
