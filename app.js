@@ -1,0 +1,96 @@
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
+root.classList.add('js');
+let paused = still.matches;
+
+/* הדמות: מספר הפריימים והקצב הם מקובצי ה־json הרשמיים */
+const POSES = { idle:[700,700,500,110,600,700], wave:[...Array(12).fill(140),500,400], laptop:[900,700,110,800], think:[600,600,250,600], excited:[130,130,130,130,400], bug:[280,280,280,280] };
+const seen = new WeakSet();
+const eye = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+const frame = (el, i) => el.style.backgroundPosition = `${-i * 52 * parseFloat(getComputedStyle(el).getPropertyValue('--s'))}px 0`;
+function pose(el, name) { el.dataset.pose = name; el.style.backgroundImage = `url(assets/char/${name}.png)`; el._f = 0; frame(el, 0); }
+$$('.me').forEach(el => {
+  pose(el, el.dataset.pose); eye.observe(el);
+  const tick = () => { const t = POSES[el.dataset.pose]; if (!paused && seen.has(el)) { el._f = (el._f + 1) % t.length; frame(el, el._f); } setTimeout(tick, t[el._f]); };
+  setTimeout(tick, 400 + Math.random() * 600);
+});
+addEventListener('resize', () => $$('.me').forEach(el => frame(el, el._f)));
+
+/* המילה המתחלפת */
+const words = ['כל כפתור', 'כל טופס', 'כל קישור', 'כל מסך']; let w = 0;
+setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate').replaceChildren(s); }, 2600);
+
+const pauseBtn = $('.pause');
+const setPaused = v => { paused = v; root.classList.toggle('paused', v); pauseBtn.setAttribute('aria-pressed', v); pauseBtn.setAttribute('aria-label', v ? 'הפעלת התנועה בעמוד' : 'עצירת התנועה בעמוד'); };
+pauseBtn.onclick = () => setPaused(!paused); if (paused) setPaused(true);
+
+/* תפריט */
+const nav = $('#nav'), burger = $('.burger'), veil = $('.veil');
+const menu = o => { nav.classList.toggle('open', o); root.classList.toggle('menu-open', o); veil.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'סגירת תפריט' : 'פתיחת תפריט'); };
+burger.onclick = () => menu(!nav.classList.contains('open')); veil.onclick = () => menu(false);
+nav.onclick = e => e.target.closest('a') && menu(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); burger.focus(); } });
+
+/* כל כפתור שמוביל לטופס ממלא את הנושא */
+const form = $('.form');
+const go = el => el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+document.addEventListener('click', e => { const t = e.target.closest('[data-topic]'); if (t) form.topic.value = t.dataset.topic; });
+const askInput = $('.ask-box input'), askBtn = $('.ask-box button');
+askInput.oninput = () => askBtn.disabled = !askInput.value.trim();
+function route(text, chip) {
+  if (/מדריכ|ללמוד|HeyGen/i.test(text)) return go($('#guides'));
+  form.topic.value = /חנות|מוצר|סליקה/.test(text) ? 'חנות אונליין' : /נחיתה/.test(text) ? 'דף נחיתה' : /אוטומצ|וואטסאפ|חיבור/.test(text) ? 'אתר עם אוטומציות' : 'משהו אחר';
+  if (!chip) form.msg.value = text; go($('#contact'));
+}
+$('.ask-box').onsubmit = e => { e.preventDefault(); const t = askInput.value.trim(); if (t) route(t); };
+$$('.chips button').forEach(b => b.onclick = () => route(b.textContent, true));
+
+/* טופס לדוגמה: לא שולח כלום */
+form.onsubmit = e => { e.preventDefault(); 
+  const miss = ['name', 'phone'].map(n => $(`input[name=${n}]`, form)).filter(i => { const x = !i.value.trim(); i.setAttribute('aria-invalid', x); return x; });
+  $('.note').textContent = miss.length ? 'חסר לי שם או טלפון.' : 'זה עמוד דוגמה, אז שום דבר לא נשלח.'; miss[0]?.focus(); };
+
+/* פס רץ */
+const items = ['כפתורים', 'טפסים', 'קישורים', 'מסכים', 'נראות'];
+$('.track').innerHTML = [0, 1].map(k => `<div style="display:flex"${k ? ' aria-hidden="true"' : ''}>${[...items, ...items].map((t, i) => `<span${i >= items.length ? ' aria-hidden="true"' : ''}>${t}</span>`).join('')}</div>`).join('');
+
+/* גשם של בדיקות בכרטיס האוטומציות */
+const cv = $('.c3 canvas'), cx = cv.getContext('2d'), G = '✓אבגדהו0123456789✓זחטיכלמ'; let cols = [];
+const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0); cols = Array.from({ length: 9 }, (_, i) => ({ x: 14 + i * r.width * .062, y: Math.random() * r.height, v: .5 + Math.random() * .8 })); };
+const rain = () => { const h = cv.clientHeight; cx.clearRect(0, 0, cv.clientWidth, h); cx.font = '500 13px Fredoka'; cols.forEach(c => { for (let k = 0; k < 7; k++) { const y = c.y - k * 18; if (y < 130) continue; cx.fillStyle = `rgba(184,55,28,${.75 - k * .1})`; cx.fillText(G[(Math.floor(c.y / 18) + k * 5 + Math.floor(c.x)) % G.length], c.x, y); } c.y = c.y > h + 130 ? 110 : c.y + c.v; }); };
+size(); addEventListener('resize', size); rain();
+(function loop() { if (!paused && seen.has($('.c3 .me'))) rain(); requestAnimationFrame(loop); })();
+
+/* הופעה בגלילה */
+$$('.card,.post,.start h2,.guides .row,.video>*,.follow .wrap>*:not(.phone),.contact>*,.portrait').forEach((el, i) => { el.classList.add('rv'); if (el.matches('.card,.post')) el.style.setProperty('--rd', `${(i % 3) * .08}s`); });
+const show = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; show.unobserve(e.target); if (e.target.matches('.talk')) setTimeout(() => e.target.classList.add('on'), still.matches ? 0 : 1100); else { e.target.classList.add('on'); setTimeout(() => e.target.classList.remove('rv', 'on'), 1300); } }), { threshold: .12 });
+$$('.rv,.talk').forEach(el => show.observe(el));
+new IntersectionObserver(([e]) => $('.wa').classList.toggle('on', !e.isIntersecting)).observe($('.hero'));
+
+/* וידאו */
+$('.cover').onclick = e => { e.currentTarget.remove(); $('.player video').play(); };
+
+/* מצב בדיקה: סיור אוטומטי שבודק באמת כל מקטע: לכל קישור יש יעד, וכל התמונות נטענו */
+const sw = $('#tour'), say = $('.tester p'), tester = $('.tester .me'), IDLE = say.textContent; let timer, live = false;
+const count = (n, one, many) => n === 1 ? one : `${n} ${many}`;
+function check(sec) {
+  const links = $$('a', sec), imgs = $$('img', sec);
+  const bad = links.filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('#') ? !document.getElementById(h.slice(1)) : !URL.canParse(h); }).length + imgs.filter(i => !(i.complete && i.naturalWidth)).length;
+  return { links: links.length, imgs: imgs.length, bad };
+}
+function stop(msg) { clearTimeout(timer); live = false; sw.checked = false; root.classList.remove('touring'); pose(tester, 'laptop'); say.textContent = msg || IDLE; }
+function start() {
+  live = true; root.classList.add('touring'); say.textContent = 'רגע, עובר על הכול.'; const secs = $$('[data-name]'), sum = { links: 0, bad: 0 }; let i = 0;
+  const step = () => {
+    if (!live) return; const s = secs[i++];
+    if (!s) { pose(tester, sum.bad ? 'bug' : 'excited'); say.textContent = sum.bad ? `מצאתי ${count(sum.bad, 'תקלה אחת', 'תקלות')}.` : `זהו. ${sum.links} קישורים, ולכולם יש יעד.`; timer = setTimeout(() => stop(say.textContent), 3600); return; }
+    go(s); const r = check(s); sum.links += r.links; sum.bad += r.bad; pose(tester, r.bad ? 'bug' : 'laptop');
+    say.textContent = `${s.dataset.name}\n${count(r.links, 'קישור אחד', 'קישורים')}${r.imgs ? `, ${count(r.imgs, 'תמונה אחת', 'תמונות')}` : ''} ${r.bad ? '· יש תקלה' : '✓'}`;
+    timer = setTimeout(step, 3200);
+  };
+  timer = setTimeout(step, 700);
+}
+sw.onchange = () => sw.checked ? start() : stop();
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, e => { if (live && !e.target.closest?.('.tour label')) stop(); }, { passive: true }));
+})();
