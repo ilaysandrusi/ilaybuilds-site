@@ -54,7 +54,7 @@ svg{width:1em;height:1em;flex:none}img{display:block}
 .tools li{position:absolute;left:var(--mx);top:var(--my);translate:-50% -50%;animation:pop .6s var(--ease) 1.1s backwards}
 .tools span{display:grid;justify-items:center;gap:6px;font:500 13px/1 var(--head);rotate:var(--r);animation:bob 4.500s ease-in-out var(--d) infinite;direction:ltr}
 .tools li:nth-child(1){--mx:11%;--my:46%}.tools li:nth-child(2){--mx:11%;--my:59%}.tools li:nth-child(3){--mx:11%;--my:72%}.tools li:nth-child(4){--mx:89%;--my:46%}.tools li:nth-child(5){--mx:89%;--my:59%}.tools li:nth-child(6){--mx:89%;--my:72%}
-.desc{display:none}.hero-cta{position:absolute;bottom:52px;inset-inline:var(--pad)}
+.desc span{display:block}.hero-cta{position:absolute;bottom:52px;inset-inline:var(--pad)}
 .pause{position:absolute;z-index:3;bottom:106px;left:14px;width:44px;height:44px;display:grid;place-items:center}
 .pause i{width:12px;height:14px;border:solid var(--ink);border-width:0 3.500px}.pause[aria-pressed=true] i{border-width:7px 0 7px 12px;border-color:transparent transparent transparent var(--ink)}
 .right{animation:landR .75s var(--ease) .35s backwards}.left{animation:landL .75s var(--ease) .47s backwards}.r2.right{animation-delay:.6s}.r2.left{animation-delay:.72s}
@@ -174,13 +174,16 @@ footer{background:var(--card);margin-top:-30px;padding:80px 0 100px}footer .wrap
 @media(min-width:960px) and (max-height:799px){.w.r1{top:28%}.w.r2{top:calc(28% + var(--f)*1.080)}.rotate{top:calc(28% + var(--f)*2.200);font-size:42px}.desc{bottom:48px}.hero-cta{bottom:66px}.tools li:is(:nth-child(2),:nth-child(6)){display:none}}
 /* טלפונים: כפתור הוואטסאפ בצד שמאל, כי שורות בעברית מתחילות מימין. app.js מציג אותו רק כשגוללים למעלה */
 @media(max-width:959px){:root{--pad:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}.wa{right:auto;left:max(16px,env(safe-area-inset-left))}.top{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right))}#nav{padding-right:max(28px,env(safe-area-inset-right))}}
+/* טלפון: המשפט מתחת למילה המתחלפת, והדמות יורדת בהתאם */
+@media(max-width:959px){.hero{--m:clamp(50px,15.5vw,92px)}.desc{position:absolute;z-index:2;top:calc(104px + var(--m)*2.18 + 44px);inset-inline:var(--pad);text-align:center;font-size:15px;line-height:1.5;animation:fade .5s 1.1s backwards}.figure{height:calc(100% - 104px - var(--m)*2.18 - 102px)}}
 /* טלפון נמוך: הכפתור בפתיחה נראה בלי לגלול */
-@media(max-width:959px) and (max-height:759px) and (orientation:portrait){.hero{height:max(540px,100svh)}}
-@media(max-width:959px) and (max-height:639px) and (orientation:portrait){.figure .me{--s:6}.tools li:nth-child(3n+1){--my:52%}.tools li:nth-child(3n+2){--my:66%}.tools li:nth-child(3n){display:none}}
+@media(max-width:959px) and (max-height:809px) and (orientation:portrait){.hero{height:max(540px,100svh)}.tools li:nth-child(3n+1){--my:53%}.tools li:nth-child(3n+2){--my:64.5%}.tools li:nth-child(3n){--my:76%}}
+@media(max-width:959px) and (max-height:709px) and (orientation:portrait){.tools li:nth-child(3n+1){--my:58%}.tools li:nth-child(3n+2){--my:71%}.tools li:nth-child(3n){display:none}}
+@media(max-width:959px) and (max-height:649px) and (orientation:portrait){.rotate{display:none}.desc{top:calc(104px + var(--m)*2.18 + 2px)}.figure{height:calc(100% - 104px - var(--m)*2.18 - 58px)}.figure .me{--s:6}.tools li:nth-child(3n+1){--my:57%}.tools li:nth-child(3n+2){--my:69%}}
 /* טלפון שוכב: הדמות משמאל, המילים והכפתור מימין */
 @media(max-width:959px) and (max-height:500px) and (orientation:landscape){
  .hero{height:max(380px,100svh)}.w{font-size:64px}.r1{top:92px}.r2{top:158px}.w.right{left:68%}.w.left{right:32%}
- .rotate{top:226px;left:36%;right:0;font-size:26px}
+ .rotate{display:none}.desc{top:228px;left:36%;right:0}
  .figure{left:21%;height:calc(100% - 84px)}.figure .me{--s:5}
  .tools li:nth-child(-n+3){--mx:8%}.tools li:nth-child(n+4){--mx:35%}.tools li:nth-child(3n+1){--my:36%}.tools li:nth-child(3n+2){--my:57%}.tools li:nth-child(3n){--my:78%}
  .hero-cta{left:68%;right:auto;translate:-50% 0;width:260px;bottom:50px}.pause{left:auto;right:max(14px,env(safe-area-inset-right));bottom:52px}}
