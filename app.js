@@ -46,10 +46,16 @@ function route(text, chip) {
 $('.ask-box').onsubmit = e => { e.preventDefault(); const t = askInput.value.trim(); if (t) route(t); };
 $$('.chips button').forEach(b => b.onclick = () => route(b.textContent, true));
 
-/* טופס לדוגמה: לא שולח כלום */
-form.onsubmit = e => { e.preventDefault(); 
-  const miss = ['name', 'phone'].map(n => $(`input[name=${n}]`, form)).filter(i => { const x = !i.value.trim(); i.setAttribute('aria-invalid', x); return x; });
-  $('.note').textContent = miss.length ? 'חסר לי שם או טלפון.' : 'זה עמוד דוגמה, אז שום דבר לא נשלח.'; miss[0]?.focus(); };
+/* הטופס פותח וואטסאפ עם הפרטים כתובים. שום דבר לא נשמר באתר, והלקוח לוחץ שם על שליחה */
+form.onsubmit = e => { e.preventDefault();
+  const note = $('.note'), miss = ['name', 'phone'].map(n => $(`input[name=${n}]`, form)).filter(i => { const x = !i.value.trim(); i.setAttribute('aria-invalid', x); return x; });
+  if (miss.length) { note.textContent = 'חסר לי שם או טלפון.'; return miss[0].focus(); }
+  const v = n => form.elements[n].value.trim();
+  const text = ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['מה בונים', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => v(n)).map(([t, n]) => `${t}: ${v(n)}`)].join('\n');
+  const url = 'https://wa.me/972509700059?text=' + encodeURIComponent(text);
+  const again = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'לא נפתח? לחצו כאן' });
+  note.replaceChildren('הפרטים מחכים לכם בוואטסאפ. נשאר רק ללחוץ שם על שליחה. ', again);
+  const tab = window.open(url, '_blank'); if (tab) tab.opener = null; else location.href = url; };
 
 /* פס רץ */
 const items = ['כפתורים', 'טפסים', 'קישורים', 'מסכים', 'נראות'];
