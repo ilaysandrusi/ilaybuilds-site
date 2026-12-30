@@ -90,7 +90,7 @@ input:checked+.sw{background:var(--fill)}input:checked+.sw:after{transform:trans
 .card{position:relative;overflow:hidden;height:424px;padding:28px 26px;border-radius:32px;border:1.5px solid #fff;box-shadow:5px 5px 0 var(--sh);transition:transform .45s var(--ease),box-shadow .45s}
 .card:hover{transform:translateY(-6px);box-shadow:8px 10px 0 var(--sh),var(--lift)}
 .c1{background:color-mix(in srgb,var(--glow) 72%,var(--card))}.c2{background:color-mix(in srgb,var(--glow) 34%,var(--card))}.c3{background:color-mix(in srgb,var(--fill) 16%,var(--glow))}.c4{background:var(--card)}
-.card small{position:relative;font:500 13.500px var(--head);color:#6b5048}.card h3{position:relative;font-size:34px;line-height:1.1;margin:12px 0 12px}.card p{position:relative;max-width:235px}
+.card small{position:relative;font:500 13.500px var(--head);color:#6b5048}.card h3{position:relative;font-size:34px;line-height:1.1;margin:12px 0 12px}.card p{position:relative;max-width:235px;text-wrap:balance}
 .card .me{--s:4;position:absolute;left:4px;bottom:-4px}
 .go{position:absolute;right:26px;bottom:26px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;transition:.35s var(--ease)}.card:hover .go{background:var(--fill);color:#fff;transform:rotate(-8deg) scale(1.08)}
 .card canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
@@ -189,4 +189,5 @@ footer{background:var(--card);margin-top:-30px;padding:80px 0 100px}footer .wrap
  .hero-cta{left:68%;right:auto;translate:-50% 0;width:260px;bottom:50px}.pause{left:auto;right:max(14px,env(safe-area-inset-right));bottom:52px}}
 /* מסכים צרים */
 @media(max-width:389px){.eq{gap:8px}.eq span{width:68px}.eq b{font-size:26px}}
+@media(min-width:960px) and (max-width:1199px){.card:not(.c3) p{max-width:190px}}
 @media(max-width:359px){.card h3{font-size:27px}}
