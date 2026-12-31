@@ -18,8 +18,8 @@ $$('.me').forEach(el => {
 addEventListener('resize', () => $$('.me').forEach(el => frame(el, el._f)));
 
 /* המילה המתחלפת */
-const words = ['כל כפתור', 'כל טופס', 'כל קישור', 'כל מסך'].map(x => 'אצלי בודקים ' + x); let w = 0;
-setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate').replaceChildren(s); }, 2600);
+const words = ['כפתור', 'טופס', 'קישור', 'מסך']; let w = 0;
+setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate span').replaceWith(s); }, 2600);
 
 const pauseBtn = $('.pause');
 const setPaused = v => { paused = v; root.classList.toggle('paused', v); pauseBtn.setAttribute('aria-pressed', v); };
