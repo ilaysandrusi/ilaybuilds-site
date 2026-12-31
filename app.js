@@ -22,19 +22,19 @@ const words = ['כל כפתור', 'כל טופס', 'כל קישור', 'כל מס
 setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate').replaceChildren(s); }, 2600);
 
 const pauseBtn = $('.pause');
-const setPaused = v => { paused = v; root.classList.toggle('paused', v); pauseBtn.setAttribute('aria-pressed', v); pauseBtn.setAttribute('aria-label', v ? 'הפעלת התנועה בעמוד' : 'עצירת התנועה בעמוד'); };
+const setPaused = v => { paused = v; root.classList.toggle('paused', v); pauseBtn.setAttribute('aria-pressed', v); };
 pauseBtn.onclick = () => setPaused(!paused); if (paused) setPaused(true);
 
 /* תפריט */
-const nav = $('#nav'), burger = $('.burger'), veil = $('.veil');
-const menu = o => { nav.classList.toggle('open', o); root.classList.toggle('menu-open', o); veil.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'סגירת תפריט' : 'פתיחת תפריט'); };
+const nav = $('#nav'), burger = $('.burger'), veil = $('.veil'), behind = $$('.skip,main,footer,.wa');
+const menu = o => { nav.classList.toggle('open', o); root.classList.toggle('menu-open', o); veil.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'סגירת תפריט' : 'פתיחת תפריט'); behind.forEach(e => e.inert = o); if (o) $('a', nav).focus(); };
 burger.onclick = () => menu(!nav.classList.contains('open')); veil.onclick = () => menu(false);
 nav.onclick = e => e.target.closest('a') && menu(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); burger.focus(); } });
 
 /* כל כפתור שמוביל לטופס ממלא את הנושא */
 const form = $('.form');
-const go = el => el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+const go = el => { el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); const h = $('h2', el); h.tabIndex = -1; h.focus({ preventScroll: true }); };
 document.addEventListener('click', e => { const t = e.target.closest('[data-topic]'); if (t) form.topic.value = t.dataset.topic; });
 const askInput = $('.ask-box input'), askBtn = $('.ask-box button');
 askInput.oninput = () => askBtn.disabled = !askInput.value.trim();
@@ -79,7 +79,7 @@ const wa = () => $('.wa').classList.toggle('on', phone.matches ? up && !near.siz
 const zone = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); wa(); });
 $$('.hero,#contact,#contact~section,footer').forEach(el => zone.observe(el));
 addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 8) return; up = y < lastY; lastY = y; wa(); }, { passive: true });
-phone.addEventListener('change', wa);
+phone.addEventListener('change', () => { menu(false); wa(); });
 
 /* וידאו */
 $('.cover').onclick = e => { e.currentTarget.remove(); $('.player video').play(); };
