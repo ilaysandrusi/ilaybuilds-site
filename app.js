@@ -19,7 +19,7 @@ addEventListener('resize', () => $$('.me').forEach(el => frame(el, el._f)));
 
 /* המילה המתחלפת */
 const words = ['כפתור', 'טופס', 'קישור', 'מסך']; let w = 0;
-setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate span').replaceWith(s); }, 2600);
+setInterval(() => { if (paused || document.hidden) return; w = (w + 1) % words.length; const s = document.createElement('span'); s.textContent = words[w]; $('.rotate span').replaceWith(s); }, 1700);
 
 const pauseBtn = $('.pause');
 const setPaused = v => { paused = v; root.classList.toggle('paused', v); pauseBtn.setAttribute('aria-pressed', v); };
@@ -88,22 +88,23 @@ $('.cover').onclick = e => { e.currentTarget.remove(); $('.player video').play()
 const sw = $('#tour'), say = $('.tester p'), tester = $('.tester .me'), IDLE = say.textContent; let timer, live = false;
 const count = (n, one, many) => n === 1 ? one : `${n} ${many}`;
 function check(sec) {
-  const links = $$('a', sec), imgs = $$('img', sec);
-  const bad = links.filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('#') ? !document.getElementById(h.slice(1)) : !URL.canParse(h); }).length + imgs.filter(i => !(i.complete && i.naturalWidth)).length;
-  return { links: links.length, imgs: imgs.length, bad };
+  const links = $$('a', sec), imgs = $$('img', sec), forms = $$('form', sec);
+  const bad = links.filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('#') ? !document.getElementById(h.slice(1)) : !URL.canParse(h); }).length + imgs.filter(i => !(i.complete && i.naturalWidth)).length + forms.filter(f => $$('input,select,textarea', f).some(x => !x.labels.length)).length;
+  return { links: links.length, imgs: imgs.length, forms: forms.length, bad };
 }
-function stop(msg) { clearTimeout(timer); live = false; sw.checked = false; root.classList.remove('touring'); pose(tester, 'laptop'); say.textContent = msg || IDLE; }
+const found = r => [[r.links, 'קישור אחד', 'קישורים'], [r.imgs, 'תמונה אחת', 'תמונות'], [r.forms, 'טופס אחד', 'טפסים']].filter(x => x[0]).map(x => count(...x)).join(', ').replace(/, ([^,]*)$/, (_, x) => (/^\d/.test(x) ? ' ו־' : ' ו') + x);
+function stop() { clearTimeout(timer); live = false; sw.checked = false; root.classList.remove('touring'); pose(tester, 'laptop'); say.textContent = IDLE; }
 function start() {
-  live = true; root.classList.add('touring'); say.textContent = 'רגע, עובר על הכול.'; const secs = $$('[data-name]'), sum = { links: 0, bad: 0 }; let i = 0;
+  live = true; root.classList.add('touring'); say.textContent = 'רגע, אני עובר על הכול.'; const secs = $$('[data-name]'), sum = { links: 0, imgs: 0, forms: 0, bad: 0 }; let i = 0;
   const step = () => {
     if (!live) return; const s = secs[i++];
-    if (!s) { pose(tester, sum.bad ? 'bug' : 'excited'); say.textContent = sum.bad ? `מצאתי ${count(sum.bad, 'תקלה אחת', 'תקלות')}.` : `זהו. ${sum.links} קישורים, ולכולם יש יעד.`; timer = setTimeout(() => stop(say.textContent), 3600); return; }
-    go(s); const r = check(s); sum.links += r.links; sum.bad += r.bad; pose(tester, r.bad ? 'bug' : 'laptop');
-    say.textContent = `${s.dataset.name}\n${count(r.links, 'קישור אחד', 'קישורים')}${r.imgs ? `, ${count(r.imgs, 'תמונה אחת', 'תמונות')}` : ''} ${r.bad ? '· יש תקלה' : '✓'}`;
+    if (!s) { pose(tester, sum.bad ? 'bug' : 'excited'); say.textContent = sum.bad ? `מצאתי ${count(sum.bad, 'תקלה אחת', 'תקלות')}.` : `זהו. בדקתי ${found(sum)}, ולא מצאתי תקלה.\nככה אני אבדוק גם את שלכם.`; timer = setTimeout(stop, 7000); return; }
+    s.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); const r = check(s); for (const k in sum) sum[k] += r[k]; pose(tester, r.bad ? 'bug' : 'laptop');
+    say.textContent = `${s.dataset.name}\n${found(r)} ${r.bad ? '· יש תקלה' : '✓'}`;
     timer = setTimeout(step, 3200);
   };
   timer = setTimeout(step, 700);
 }
 sw.onchange = () => sw.checked ? start() : stop();
-['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, e => { if (live && !e.target.closest?.('.tour label')) stop(); }, { passive: true }));
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, e => { if (live && (e.key === 'Escape' || !e.target.closest?.('.tour label'))) stop(); }, { passive: true }));
 })();
