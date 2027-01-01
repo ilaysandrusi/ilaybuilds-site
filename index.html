@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffe5d7">
 <meta name="robots" content="noindex, nofollow">
 <title>איליי סנדרוסי</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לתוכן</a>
@@ -54,7 +54,7 @@
   </div>
   <div class="tour">
     <label><input type="checkbox" role="switch" id="tour"><span class="sw"></span>מצב בדיקה</label>
-    <div class="tester"><div class="me" data-pose="laptop" aria-hidden="true"></div><p role="status">תדליקו ותראו איך אני בודק אתר.</p></div>
+    <div class="tester"><div class="me" data-pose="laptop" aria-hidden="true"></div><div class="bub"><p role="status">תדליקו ותראו איך אני בודק אתר.</p><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
   </div>
 </div>
 
@@ -156,13 +156,13 @@
   <div><p class="tag"><b>05</b>מתחילים מכאן</p><h2>ספרו לי<br>מה צריך לבנות.</h2><p>שם וטלפון מספיקים. בלי התחייבות.</p>
   <p class="links"><a href="https://wa.me/972509700059" target="_blank" rel="noopener">או ישר בוואטסאפ, <span dir="ltr">050-9700059</span> <svg><use href="#arr"/></svg></a></p></div>
   <form class="form" novalidate>
-    <label>איך קוראים לכם?<input name="name" autocomplete="name" required></label>
+    <label>איך קוראים לכם?<input name="name" aria-describedby="note" autocomplete="name" required></label>
     <label>מה בונים?<select name="topic"><option>שיחת היכרות</option><option>דף נחיתה</option><option>חנות אונליין</option><option>אתר עם אוטומציות</option><option>משהו אחר</option></select></label>
-    <label>טלפון<input name="phone" type="tel" dir="ltr" autocomplete="tel" required></label>
-    <label>מייל (לא חובה)<input name="email" type="email" dir="ltr" autocomplete="email"></label>
+    <label>טלפון<input name="phone" aria-describedby="note" type="tel" dir="ltr" autocomplete="tel" required></label>
+    <label>מייל (לא חובה)<input name="email" aria-describedby="note" type="email" dir="ltr" autocomplete="email"></label>
     <label class="full">כמה מילים על העסק (לא חובה)<textarea name="msg" rows="4" maxlength="1000"></textarea></label>
     <button class="btn full" type="submit">שולחים לי בוואטסאפ <svg class="arr"><use href="#arr"/></svg></button>
-    <p class="full note" role="status"></p>
+    <p class="full note" id="note" role="status"></p>
   </form>
 </section>
 
@@ -187,6 +187,18 @@
 
 <a class="wa" href="https://wa.me/972509700059" target="_blank" rel="noopener" aria-label="דברו איתי בוואטסאפ"><span class="head"><span class="me" data-pose="wave"></span></span><span><b>יש שאלה?</b>אני בוואטסאפ</span></a>
 
+<div class="lab" aria-hidden="true" inert>
+  <div class="scan"></div><div class="mini"></div><div class="sent"></div>
+  <svg class="hand" viewBox="0 0 24 24"><path d="M5 2.500 19.500 13l-6.700.9L9.300 20z" fill="var(--accent)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+<div class="report" role="dialog" aria-labelledby="report-t" tabindex="-1" hidden>
+  <button class="x" type="button" aria-label="סגירה">✕</button>
+  <div class="me" data-pose="excited" aria-hidden="true"></div>
+  <h3 id="report-t"></h3><p>ככה אני אבדוק גם את שלכם.</p>
+  <ul></ul>
+  <a class="btn" href="#contact" data-topic="שיחת היכרות">דברו איתי <svg class="arr"><use href="#arr"/></svg></a>
+</div>
+
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="arr" viewBox="0 0 24 24"><path d="M17 17 7 7m0 9V7h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -196,6 +208,6 @@
 <symbol id="move" viewBox="0 0 24 24"><path d="M4 8h10m-6 4h12M4 16h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="voice" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

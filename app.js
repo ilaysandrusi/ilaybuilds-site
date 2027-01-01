@@ -46,13 +46,22 @@ function route(text, chip) {
 $('.ask-box').onsubmit = e => { e.preventDefault(); const t = askInput.value.trim(); if (t) route(t); };
 $$('.chips button').forEach(b => b.onclick = () => route(b.textContent, true));
 
+/* בדיקת הטופס. מחזיר מה לא תקין; show גם מסמן את השדות וכותב למה. מצב בדיקה משתמש באותה פונקציה */
+const note = $('.note'), val = n => form.elements[n].value.trim();
+const isPhone = v => { const d = v.replace(/[^\d+]/g, ''); return !/\p{L}/u.test(v) && /^(05\d{8}|07\d{8}|0[2-489]\d{7}|972\d{8,9}|(\+|00)\d{9,15})$/.test(d); };
+function problems(show) {
+  const p = {}; if (!val('name')) p.name = 'חסר לי שם.';
+  if (!val('phone')) p.phone = 'חסר לי טלפון.'; else if (!isPhone(val('phone'))) p.phone = 'משהו במספר הטלפון לא נכון.';
+  if (val('email') && !/^\S+@\S+\.\S+$/.test(val('email'))) p.email = 'משהו במייל לא נכון.';
+  if (show) { ['name', 'phone', 'email'].forEach(n => form.elements[n].setAttribute('aria-invalid', !!p[n])); note.textContent = Object.values(p).join(' '); }
+  return p;
+}
+const message = () => ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['מה בונים', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => val(n)).map(([t, n]) => `${t}: ${val(n)}`)].join('\n');
+
 /* הטופס פותח וואטסאפ עם הפרטים כתובים. שום דבר לא נשמר באתר, והלקוח לוחץ שם על שליחה */
 form.onsubmit = e => { e.preventDefault();
-  const note = $('.note'), miss = ['name', 'phone'].map(n => $(`input[name=${n}]`, form)).filter(i => { const x = !i.value.trim(); i.setAttribute('aria-invalid', x); return x; });
-  if (miss.length) { note.textContent = 'חסר לי שם או טלפון.'; return miss[0].focus(); }
-  const v = n => form.elements[n].value.trim();
-  const text = ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['מה בונים', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => v(n)).map(([t, n]) => `${t}: ${v(n)}`)].join('\n');
-  const url = 'https://wa.me/972509700059?text=' + encodeURIComponent(text);
+  const bad = Object.keys(problems(true)); if (bad.length) return form.elements[bad[0]].focus();
+  const url = 'https://wa.me/972509700059?text=' + encodeURIComponent(message());
   const again = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'לא נפתח? לחצו כאן' });
   note.replaceChildren('הפרטים מחכים לכם בוואטסאפ. נשאר רק ללחוץ שם על שליחה. ', again);
   const tab = window.open(url, '_blank'); if (tab) tab.opener = null; else location.href = url; };
@@ -84,27 +93,94 @@ phone.addEventListener('change', () => { menu(false); wa(); });
 /* וידאו */
 $('.cover').onclick = e => { e.currentTarget.remove(); $('.player video').play(); };
 
-/* מצב בדיקה: סיור אוטומטי שבודק באמת כל מקטע: לכל קישור יש יעד, וכל התמונות נטענו */
-const sw = $('#tour'), say = $('.tester p'), tester = $('.tester .me'), IDLE = say.textContent; let timer, live = false;
-const count = (n, one, many) => n === 1 ? one : `${n} ${many}`;
-function check(sec) {
-  const links = $$('a', sec), imgs = $$('img', sec), forms = $$('form', sec);
-  const bad = links.filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('#') ? !document.getElementById(h.slice(1)) : !URL.canParse(h); }).length + imgs.filter(i => !(i.complete && i.naturalWidth)).length + forms.filter(f => $$('input,select,textarea', f).some(x => !x.labels.length)).length;
-  return { links: links.length, imgs: imgs.length, forms: forms.length, bad };
+/* מצב בדיקה: בדיקה אמיתית של העמוד, בסדר שאיליי בודק: נראות, פלאפון, קישורים, ניסיון להפיל את הטופס, ותהליך שלם.
+   שום דבר לא נשלח, ומה שהמבקר כבר הקליד בטופס חוזר למקום */
+const sw = $('#tour'), say = $('.tester p'), tester = $('.tester .me'), IDLE = say.textContent, dots = $$('.steps i');
+const report = $('.report'), hand = $('.hand'), scan = $('.scan'), mini = $('.mini'), sent = $('.sent');
+const fields = [...form.elements].filter(x => x.name); let run = 0, live = false, saved = [];
+
+const isUrl = u => { try { return !!new URL(u); } catch { return false; } };
+/* טקסט או כפתור שיוצאים מצידי המסך */
+function cut(win) {
+  const d = win.document, W = d.documentElement.clientWidth;
+  if (d.documentElement.scrollWidth > W + 1) return 'העמוד רחב מהמסך';
+  const el = $$('main :is(h2,h3,p,label,.btn,.w)', d).find(e => { if (e.closest('.strip')) return false; const g = d.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); });
+  return el ? `"${el.innerText.trim().split("\n")[0]}" נחתך בצד` : '';
 }
-const found = r => [[r.links, 'קישור אחד', 'קישורים'], [r.imgs, 'תמונה אחת', 'תמונות'], [r.forms, 'טופס אחד', 'טפסים']].filter(x => x[0]).map(x => count(...x)).join(', ').replace(/, ([^,]*)$/, (_, x) => (/^\d/.test(x) ? ' ו־' : ' ו') + x);
-function stop() { clearTimeout(timer); live = false; sw.checked = false; root.classList.remove('touring'); pose(tester, 'laptop'); say.textContent = IDLE; }
-function start() {
-  live = true; root.classList.add('touring'); say.textContent = 'רגע, אני עובר על הכול.'; const secs = $$('[data-name]'), sum = { links: 0, imgs: 0, forms: 0, bad: 0 }; let i = 0;
-  const step = () => {
-    if (!live) return; const s = secs[i++];
-    if (!s) { pose(tester, sum.bad ? 'bug' : 'excited'); say.textContent = sum.bad ? `מצאתי ${count(sum.bad, 'תקלה אחת', 'תקלות')}.` : `זהו. בדקתי ${found(sum)}, ולא מצאתי תקלה.\nככה אני אבדוק גם את שלכם.`; timer = setTimeout(stop, 7000); return; }
-    s.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); const r = check(s); for (const k in sum) sum[k] += r[k]; pose(tester, r.bad ? 'bug' : 'laptop');
-    say.textContent = `${s.dataset.name}\n${found(r)} ${r.bad ? '· יש תקלה' : '✓'}`;
-    timer = setTimeout(step, 3200);
+function clean() {
+  run++; live = false; sw.checked = false; root.classList.remove('touring'); mini.replaceChildren();
+  [scan, mini, sent, hand].forEach(e => e.classList.remove('on')); $$('.tick').forEach(e => e.remove()); $$('.probe').forEach(e => e.classList.remove('probe'));
+  saved.forEach(([x, v]) => { x.value = v; x.removeAttribute('aria-invalid'); }); if (saved.length) note.textContent = ''; saved = [];
+  dots.forEach(i => i.className = ''); pose(tester, 'laptop'); say.textContent = IDLE;
+}
+async function start() {
+  clean(); report.hidden = true; const id = run; live = sw.checked = true; root.classList.add('touring');
+  saved = fields.map(x => [x, x.value]);
+  const wait = ms => new Promise((ok, no) => setTimeout(() => id === run ? ok() : no('stop'), ms));
+  const calm = still.matches, small = innerWidth < 700, results = [], F = form.elements, send = $('button', form);
+  const show = async (el, block = 'center') => { el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block }); let y; do { y = el.getBoundingClientRect().top; await wait(140); } while (Math.abs(el.getBoundingClientRect().top - y) > 1); };
+  const point = async (el, tap) => { $$('.probe').forEach(e => e.classList.remove('probe')); let r = el.getBoundingClientRect(); if (r.top < 20 || r.bottom > innerHeight - (small ? 170 : 20)) { await show(el); r = el.getBoundingClientRect(); } hand.classList.add('on'); hand.style.transform = `translate(${r.left + r.width / 2}px,${r.top + r.height * .6}px)`; await wait(430); el.classList.add('probe'); if (tap) { hand.classList.add('tap'); await wait(170); hand.classList.remove('tap'); } };
+  const tick = el => { const r = el.getBoundingClientRect(), t = document.createElement('span'); t.className = 'tick'; t.textContent = '✓'; t.style.cssText = `left:${r.left + 14}px;top:${r.top + scrollY + 14}px`; document.body.append(t); };
+  const type = async (x, text) => { x.value = ''; for (const c of calm ? [text] : text) { x.value += c; await wait(65); } };
+  const submit = async () => { await point(send, true); return problems(true); };
+  /* test מחזיר '' כשהכול תקין, או משפט שמתאר מה קרה */
+  const step = async (title, ask, want, test, hold = 1100) => {
+    const dot = dots[results.length]; dot.className = 'now'; pose(tester, 'think'); say.textContent = ask;
+    const got = await test(); await wait(60); results.push({ title, ask, want, got }); dot.className = got ? 'bad' : 'ok'; pose(tester, got ? 'bug' : 'laptop');
+    say.textContent = `${ask}\n${got ? '✗ ' + got : '✓ ' + want}`; await wait(hold);
   };
-  timer = setTimeout(step, 700);
+  /* אותו עמוד בתוך מסך צר. נטען מראש כדי שיהיה מוכן בזמן */
+  const w = small ? 320 : 390, h = small ? 568 : 780, k = Math.min(1, (innerWidth - 70) / w, (innerHeight - (small ? 210 : 70)) / h), frame = document.createElement('iframe');
+  frame.tabIndex = -1; frame.title = ''; frame.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k})`; mini.style.cssText = `width:${w * k + 16}px;height:${h * k + 16}px`;
+  const loaded = new Promise(ok => { frame.onload = ok; setTimeout(ok, 5000); }); frame.src = location.href.split('#')[0]; mini.append(frame);
+  try {
+    await step('נראות', 'קודם אני מסתכל. משהו נחתך? חסרה תמונה?', 'הכול במקום', async () => {
+      await show($('#top'), 'start'); scan.classList.add('on'); const imgs = $$('img'); await Promise.all(imgs.map(i => i.decode().catch(() => 0))); await wait(calm ? 300 : 1700); scan.classList.remove('on');
+      const lost = imgs.filter(i => !i.naturalWidth).length; return cut(window) || (lost ? `${lost === 1 ? 'תמונה אחת לא נטענה' : lost + ' תמונות לא נטענו'}` : '');
+    });
+    await loaded; let inner; try { inner = frame.contentWindow.document.querySelector('.cards') && frame.contentWindow; } catch {} await wait(1);
+    if (inner) await step('מסך של פלאפון', small ? 'ועכשיו אותו עמוד, במסך של פלאפון קטן.' : 'ועכשיו אותו עמוד, במסך של פלאפון.', 'גם שם שום דבר לא נחתך', async () => {
+      mini.classList.add('on'); await wait(900);
+      for (const s of ['#start', '#contact']) { $(s, inner.document).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); await wait(1000); }
+      return cut(inner);
+    });
+    mini.classList.remove('on');
+    const links = $$(':is(header,main,footer) a, a.wa');
+    await step('קישורים', 'עובר על כל הקישורים. לכולם יש לאן להוביל?', `${links.length} קישורים, ואף אחד לא ריק`, async () => {
+      await show($('.cards'), small ? 'start' : 'center'); for (const c of $$('.card').slice(0, small ? 2 : 4)) { await point(c); tick(c); }
+      const lost = links.filter(a => { const u = a.getAttribute('href') || ''; return u.startsWith('#') ? !document.getElementById(u.slice(1)) : !isUrl(u); });
+      return lost.length ? `"${(lost[0].innerText || lost[0].ariaLabel || "קישור").split("\n")[0]}" לא מוביל לשום מקום` : '';
+    }, 900);
+    await step('כפתור', 'לוחץ על "חנות אונליין". הטופס קולט את זה?', 'קלט, והנושא כבר נבחר', async () => {
+      const c = $('.c2'); await show(c); await point(c, true); F.topic.value = 'שיחת היכרות'; c.addEventListener('click', e => e.preventDefault(), { once: true }); c.click(); await wait(300); await show(form); await point(F.topic);
+      return F.topic.value === c.dataset.topic ? '' : 'הטופס לא יודע על מה לחצתי';
+    });
+    await step('טופס ריק', 'עכשיו אני מנסה להפיל. שולח טופס ריק.', 'הטופס עצר אותי', async () => {
+      ['name', 'phone', 'email', 'msg'].forEach(n => F[n].value = ''); const p = await submit(); return p.name && p.phone ? '' : 'הטופס נשלח ריק';
+    });
+    await step('אותיות בטלפון', 'ואם רושמים אותיות במקום טלפון?', 'גם פה נעצרתי', async () => {
+      await point(F.name); await type(F.name, 'ישראל'); await point(F.phone); await type(F.phone, 'אין לי'); return (await submit()).phone ? '' : 'הטופס קיבל אותיות בתור טלפון';
+    });
+    await step('ספרה חסרה', 'ומספר שחסרה בו ספרה?', 'גם את זה הוא תפס', async () => {
+      await point(F.phone); await type(F.phone, '050-000000'); return (await submit()).phone ? '' : 'הטופס קיבל מספר חסר';
+    });
+    await step('מההתחלה ועד הסוף', 'ועכשיו כמו לקוח אמיתי, עד הסוף.', 'הפנייה מוכנה לוואטסאפ שלי', async () => {
+      await point(F.phone); await type(F.phone, '050-0000000'); const p = await submit(), m = message(); if (Object.keys(p).length) return 'טופס תקין נחסם';
+      sent.textContent = m; sent.classList.add('on'); return ['ישראל', '050-0000000', F.topic.value].every(x => m.includes(x)) ? '' : 'חסרים פרטים בהודעה';
+    }, 2600);
+    finish(results);
+  } catch (e) { if (id === run) clean(); if (e !== 'stop') throw e; }
 }
-sw.onchange = () => sw.checked ? start() : stop();
-['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, e => { if (live && (e.key === 'Escape' || !e.target.closest?.('.tour label'))) stop(); }, { passive: true }));
+/* הדוח. תקלה נכתבת כמו באג: מה עשיתי ומה קרה */
+function finish(results) {
+  clean(); const bad = results.filter(r => r.got), li = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || '' });
+  $('h3', report).textContent = bad.length ? (bad.length === 1 ? 'מצאתי תקלה אחת' : `מצאתי ${bad.length} תקלות`) : `${results.length} בדיקות, אפס תקלות`;
+  $('ul', report).replaceChildren(...results.map(r => { const x = li('li', '', r.got ? 'bad' : 'ok'); x.append(li('b', r.title)); if (r.got) x.append(li('span', `עשיתי: ${r.ask}`), li('span', `קרה: ${r.got}`)); else x.append(li('span', r.want)); return x; }));
+  report.hidden = false; pose($('.me', report), bad.length ? 'bug' : 'excited'); report.focus({ preventScroll: true });
+}
+const close = el => { report.hidden = true; el.focus({ preventScroll: true }); };
+$('.x', report).onclick = () => close(sw); $('.btn', report).onclick = e => { e.preventDefault(); report.hidden = true; go($('#contact')); };
+report.onkeydown = e => { if (e.key === 'Escape') close(sw); };
+sw.onchange = () => sw.checked ? start() : clean();
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, e => { if (live && (e.key === 'Escape' || !e.target.closest?.('.tour label'))) clean(); }, { passive: true }));
 })();
