@@ -45,7 +45,7 @@ button,a,label{touch-action:manipulation}.btn,.chips button,.burger,.pause{-webk
  .veil{position:fixed;inset:0;z-index:19;background:rgba(67,48,47,.45)}.menu-open{overflow:hidden}.menu-open .top{z-index:31}}
 
 /* פתיחה: הגובה משאיר מקום לשאלה ולכפתורים שמתחתיה, כך שהכול נראה במסך אחד בלי לגלול (--rest) */
-.hero{--m:clamp(40px,13.800vw,92px);--rest:160px;position:relative;height:max(430px,100svh - var(--rest));overflow:hidden;background:radial-gradient(at 96% 0,var(--card),transparent 62%),linear-gradient(115deg,#fff1e6,#ffc9ae 56%,#ffd9c4)}
+.hero{--m:clamp(40px,13.800vw,92px);--rest:160px;position:relative;height:max(430px,100svh - var(--rest));overflow:hidden}
 .w{position:absolute;font-size:var(--m);line-height:1;white-space:nowrap}
 .hot{color:var(--accent)}
 .r1{top:104px}.r2{top:calc(104px + var(--m)*1.05)}.w.right{right:50%;margin-right:.1em;transform-origin:left}.w.right{right:auto;left:50%;margin:0 0 0 .1em}.w.left{right:50%;margin-right:.12em}
@@ -68,7 +68,8 @@ button,a,label{touch-action:manipulation}.btn,.chips button,.burger,.pause{-webk
 :root{--r:36px}@media(min-width:960px){:root{--r:64px}}
 .sheet{--bg:var(--paper);position:relative;isolation:isolate}.sheet.tint{--bg:#ffe3d2}footer.sheet{--bg:var(--card)}
 .sheet:before{content:"";position:absolute;z-index:-1;inset-block:0 calc(var(--r)*-1);left:50%;width:100vw;translate:-50%;background:var(--bg);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -10px 30px rgba(229,72,42,.1)}footer.sheet:before{bottom:0}.sheet.tint:before{box-shadow:none}
-.hero:before{content:"";position:absolute;inset-inline:0;bottom:0;height:var(--r);background:var(--paper);border-radius:var(--r) var(--r) 0 0}
+/* הרקע של הפתיחה ממשיך עד מתחת לכפתורים. גובה הדף = 44 רווח + 128 מצב בדיקה + 56 ריפוד של .ask */
+.opening{position:relative;background:radial-gradient(at 96% 0,var(--card),transparent 62%),linear-gradient(115deg,#fff1e6,#ffc9ae 56%,#ffd9c4)}.opening:before{content:"";position:absolute;inset:auto 0 0;height:228px;background:var(--paper);border-radius:var(--r) var(--r) 0 0}
 /* שאלה + מצב בדיקה */
 .ask{position:relative;z-index:4;width:min(720px,100% - 2*var(--pad));margin:-34px auto 0;padding-bottom:56px}
 .ask-box{display:flex;align-items:center;height:68px;padding:0 24px 0 12px;background:#fff;border-radius:26px;box-shadow:5px 5px 0 var(--sh),var(--lift)}
@@ -78,7 +79,7 @@ button,a,label{touch-action:manipulation}.btn,.chips button,.burger,.pause{-webk
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
 .chips button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);border:1px solid var(--hair);font-size:14.500px;transition:.25s}@media(hover:hover) and (pointer:fine){.chips button:hover{background:var(--glow);transform:translateY(-2px)}}
 .chips button:active{background:var(--glow);transform:scale(.97)}
-.tour{display:grid;grid-template:44px 26px/1fr auto;align-content:center;width:min(400px,100%);height:128px;margin:64px auto 0;padding:0 24px 0 10px;background:var(--card);border-radius:26px;box-shadow:5px 5px 0 var(--sh),var(--lift)}
+.tour{display:grid;grid-template:44px 26px/1fr auto;align-content:center;width:min(400px,100%);height:128px;margin:76px auto 0;padding:0 24px 0 10px;background:var(--card);border-radius:26px;box-shadow:5px 5px 0 var(--sh),var(--lift)}
 .tour label{display:flex;align-items:center;gap:12px;white-space:nowrap;cursor:pointer;font:600 17px var(--head);min-height:44px}
 .tour input{position:absolute;opacity:0}.sw{width:46px;height:26px;border-radius:99px;background:var(--soft);position:relative;transition:.3s}.sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.35s var(--ease)}
 input:checked+.sw{background:var(--fill)}input:checked+.sw:after{transform:translateX(-20px)}input:focus-visible+.sw{outline:3px solid var(--accent);outline-offset:3px}
