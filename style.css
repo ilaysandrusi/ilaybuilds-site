@@ -26,7 +26,6 @@ svg{width:1em;height:1em;flex:none}img{display:block}
 button,a,label{touch-action:manipulation}.btn,.chips button,.burger,.pause{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.burger:active,.pause:active{transform:scale(.92)}
 .btn:active{transform:scale(.98)}.btn.small{min-height:44px;padding:0 20px;font-size:16px}
 .btn.dark{background:var(--ink)}@media(hover:hover) and (pointer:fine){.btn.dark:hover{background:#2f2120}}
-.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid #fff;box-shadow:4px 4px 0 var(--sh)}
 
 /* הדמות: ספרייט 52×64, תמיד כפולה שלמה */
 .me{--s:4;display:block;width:calc(52px*var(--s));height:calc(64px*var(--s));background-repeat:no-repeat;background-size:auto 100%;image-rendering:pixelated;flex:none}
@@ -125,7 +124,6 @@ input:checked+.sw{background:var(--fill)}input:checked+.sw:after{transform:trans
 .said p:not(.tag){text-wrap:pretty}
 /* מדריכים */
 .blob{background:#ffe3d2;border-radius:60px 130px 60px 130px/40px 26px 40px 26px;padding:72px 0}
-.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
 .guides{padding:110px 0 84px}.posts{display:grid;gap:20px;margin:34px 0 26px}
 .post{display:flex;flex-direction:column;background:var(--card);border-radius:28px;overflow:hidden;box-shadow:4px 4px 0 var(--sh);transition:transform .45s var(--ease),box-shadow .45s}@media(hover:hover) and (pointer:fine){a.post:hover{transform:translateY(-6px);box-shadow:7px 9px 0 var(--sh),var(--lift)}}
 .pic{position:relative;height:210px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#fff3e6,#ffd2ba)}
@@ -134,7 +132,7 @@ input:checked+.sw{background:var(--fill)}input:checked+.sw:after{transform:trans
 .four{display:grid;grid-template-columns:repeat(4,56px)}.four>*{width:46px;height:46px}.vs{gap:24px}.vs .ic{width:76px;height:76px}.vs b{font-size:64px}
 .pic .me{--s:3}.twins{gap:0;align-self:end;margin-bottom:-6px}.twins .me{margin-inline:-14px}.twins .me+.me{opacity:.5}
 /* הסרטון בתוך המדריכים */
-.player{position:relative;display:grid;align-items:center;background:var(--glow)}.player video{width:100%;aspect-ratio:16/9;display:block}.player:has(.cover) video{opacity:0}.feat .btn{align-self:start;margin:18px 0}.txt .credit{margin-top:auto;font:12px/1.5 var(--body);color:var(--soft);text-align:left}
+.player{position:relative;display:grid;align-items:center;background:var(--glow)}.player video{width:100%;aspect-ratio:16/9;display:block}.player:has(.cover) video{opacity:0}.txt .credit{margin-top:auto;padding-top:18px;font:12px/1.5 var(--body);color:var(--soft);text-align:left}
 .cover{position:absolute;inset:0;overflow:hidden;background:linear-gradient(120deg,#ffe9d6,#ffb798)}.cover .me{--s:2}.cover .twins{position:absolute;left:7%;bottom:-4px;margin:0}.play{position:absolute;right:10%;top:50%;translate:0 -50%;width:76px;height:76px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:36px;transition:.35s var(--ease)}@media(hover:hover) and (pointer:fine){.cover:hover .play{scale:1.08}}
 /* העמוד + טלפון */
 .follow{padding:72px 0 84px}.follow .wrap{display:grid;gap:48px;align-items:center}.follow h2{margin-bottom:16px}.follow .btn{margin-top:26px}
