@@ -35,28 +35,57 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.conta
 /* כל כפתור שמוביל לטופס ממלא את הנושא */
 const form = $('.form');
 const go = el => { el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); const h = $('h2', el); h.tabIndex = -1; h.focus({ preventScroll: true }); };
-document.addEventListener('click', e => { const t = e.target.closest('[data-topic]'); if (t) form.topic.value = t.dataset.topic; });
+document.addEventListener('click', e => { const t = e.target.closest('[data-topic]'); if (t) { form.topic.value = t.dataset.topic; peek(); } });
 const askInput = $('.ask-box input'), askBtn = $('.ask-box button');
 askInput.oninput = () => askBtn.disabled = !askInput.value.trim();
 function route(text, chip) {
   if (/מדריכ|ללמוד|HeyGen/i.test(text)) return go($('#guides'));
   form.topic.value = /[לתי]בדוק|בדיקה ל|בדיקת ה?(אתר|חנות|מערכת)|באג|תקלות/.test(text) ? 'בדיקה לאתר קיים' : /חנות|מוצר|סליקה/.test(text) ? 'חנות אונליין' : /נחיתה/.test(text) ? 'דף נחיתה' : /אוטומצ|וואטסאפ|חיבור/.test(text) ? 'אתר עם אוטומציות' : 'משהו אחר';
-  if (!chip) form.msg.value = text; go($('#contact'));
+  if (!chip) form.msg.value = text; peek(); go($('#contact'));
 }
 $('.ask-box').onsubmit = e => { e.preventDefault(); const t = askInput.value.trim(); if (t) route(t); };
 $$('.chips button').forEach(b => b.onclick = () => route(b.textContent, true));
 
 /* בדיקת הטופס. מחזיר מה לא תקין; show גם מסמן את השדות וכותב למה. מצב בדיקה משתמש באותה פונקציה */
 const note = $('.note'), val = n => form.elements[n].value.trim();
-const isPhone = v => { const d = v.replace(/[^\d+]/g, ''); return !/\p{L}/u.test(v) && /^(05\d{8}|07\d{8}|0[2-489]\d{7}|972\d{8,9}|(\+|00)\d{9,15})$/.test(d); };
+const same = s => new Set(s).size < 2, count = (n, one, many) => n === 1 ? one : many.replace('#', n);
+/* לכל שדה: '' כשהוא תקין, או משפט שאומר בדיוק מה לא בסדר */
+const check = {
+  name(v) {
+    const abc = (v.match(/\p{L}/gu) || []).join('');
+    return !v ? 'חסר לי השם שלכם.' : /\d/.test(v) ? 'שם כותבים באותיות, בלי מספרים.' : /[^\p{L}\p{M}\s'’׳״".,\-־]/u.test(v) ? 'יש כאן סימן שלא שייך לשם.'
+      : abc.length < 2 ? 'השם קצר מדי.' : abc.length > 2 && same(abc) ? 'זה לא נראה כמו שם.' : '';
+  },
+  phone(v) {
+    if (!v) return 'חסר לי מספר טלפון.';
+    if (/\p{L}/u.test(v)) return 'טלפון כותבים בספרות, בלי אותיות.';
+    if (/[^\d\s()+.\-־–]/.test(v) || /\d.*\+/.test(v)) return 'יש כאן סימן שלא שייך למספר.';
+    const d = v.replace(/[^\d+]/g, '').replace(/^(\+|00)?9720?(?=\d{8})/, '0');
+    if (/^(\+|00)/.test(d)) return /^(\+|00)[1-9]\d{8,14}$/.test(d) ? '' : 'המספר לא שלם.';
+    if (!/^0/.test(d)) return 'המספר צריך להתחיל ב־0.';
+    if (/^0[16]/.test(d)) return 'הקידומת לא נכונה.';
+    const off = d.length - (/^0[57]/.test(d) ? 10 : 9);
+    if (off < 0) return count(-off, 'חסרה ספרה אחת.', 'חסרות # ספרות.');
+    if (off > 0) return count(off, 'יש ספרה אחת מיותרת.', 'יש # ספרות מיותרות.');
+    return same(d.slice(-7)) || /1234567$/.test(d) ? 'המספר הזה לא נראה אמיתי.' : '';
+  },
+  msg: v => v && same((v.match(/\p{L}/gu) || []).join('')) ? 'לא הבנתי. כתבו כמה מילים, או השאירו ריק.' : '',
+};
+const TITLES = { name: 'שם', phone: 'טלפון', msg: 'כמה מילים' };
 function problems(show) {
-  const p = {}; if (!val('name')) p.name = 'חסר לי שם.';
-  if (!val('phone')) p.phone = 'חסר לי טלפון.'; else if (!isPhone(val('phone'))) p.phone = 'משהו במספר הטלפון לא נכון.';
-  if (val('email') && !/^\S+@\S+\.\S+$/.test(val('email'))) p.email = 'משהו במייל לא נכון.';
-  if (show) { ['name', 'phone', 'email'].forEach(n => form.elements[n].setAttribute('aria-invalid', !!p[n])); note.textContent = Object.values(p).join(' '); }
+  const p = {}; for (const n in check) { const t = check[n](val(n)); if (t) p[n] = t; }
+  if (show) {
+    for (const n in check) { form.elements[n].setAttribute('aria-invalid', !!p[n]); $('#e-' + n).textContent = p[n] || ''; }
+    const bad = Object.keys(p).map(n => TITLES[n]), all = bad.length ? `עוד רגע ממשיכים. צריך לתקן: ${bad.join(', ')}.` : '';
+    if (note.textContent !== all) note.textContent = all;
+  }
   return p;
 }
-const message = () => ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['במה מדובר', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => val(n)).map(([t, n]) => `${t}: ${val(n)}`)].join('\n');
+const message = () => ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['במה מדובר', 'topic'], ['פרטים', 'msg']].filter(([, n]) => val(n)).map(([t, n]) => `${t}: ${val(n)}`)].join('\n');
+
+/* ההודעה כמו שהיא תגיע, ליד הטופס. מתעדכנת תוך כדי כתיבה */
+const peek = () => $('.peek p').textContent = message();
+form.oninput = () => { peek(); if ($('[aria-invalid=true]', form)) problems(true); }; peek();
 
 /* הטופס פותח וואטסאפ עם הפרטים כתובים. שום דבר לא נשמר באתר, והלקוח לוחץ שם על שליחה */
 form.onsubmit = e => { e.preventDefault();
@@ -106,7 +135,7 @@ function cut(win) {
 function clean() {
   run++; live = false; sw.checked = false; root.classList.remove('touring'); mini.replaceChildren();
   [scan, mini, sent, hand].forEach(e => e.classList.remove('on')); $$('.tick').forEach(e => e.remove()); $$('.probe').forEach(e => e.classList.remove('probe'));
-  saved.forEach(([x, v]) => { x.value = v; x.removeAttribute('aria-invalid'); }); if (saved.length) note.textContent = ''; saved = [];
+  saved.forEach(([x, v]) => { x.value = v; x.removeAttribute('aria-invalid'); }); if (saved.length) { note.textContent = ''; $$('.form small').forEach(e => e.textContent = ''); } saved = []; peek();
   dots.forEach(i => i.className = ''); pose(tester, 'laptop'); say.textContent = IDLE;
 }
 async function start() {
@@ -117,7 +146,7 @@ async function start() {
   const show = async (el, block = 'center') => { el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block }); let y; do { y = el.getBoundingClientRect().top; await wait(140); } while (Math.abs(el.getBoundingClientRect().top - y) > 1); };
   const point = async (el, tap) => { $$('.probe').forEach(e => e.classList.remove('probe')); let r = el.getBoundingClientRect(); if (r.top < 20 || r.bottom > innerHeight - (small ? 170 : 20)) { await show(el); r = el.getBoundingClientRect(); } hand.classList.add('on'); hand.style.transform = `translate(${r.left + r.width / 2}px,${r.top + r.height * .6}px)`; await wait(430); el.classList.add('probe'); if (tap) { hand.classList.add('tap'); await wait(170); hand.classList.remove('tap'); } };
   const tick = el => { const r = el.getBoundingClientRect(), t = document.createElement('span'); t.className = 'tick'; t.textContent = '✓'; t.style.cssText = `left:${r.left + 14}px;top:${r.top + scrollY + 14}px`; document.body.append(t); };
-  const type = async (x, text) => { x.value = ''; for (const c of calm ? [text] : text) { x.value += c; await wait(65); } };
+  const type = async (x, text) => { x.value = ''; for (const c of calm ? [text] : text) { x.value += c; peek(); await wait(65); } };
   const submit = async () => { await point(send, true); return problems(true); };
   /* test מחזיר '' כשהכול תקין, או משפט שמתאר מה קרה */
   const step = async (title, ask, want, test, hold = 1100) => {
@@ -152,7 +181,7 @@ async function start() {
       return F.topic.value === c.dataset.topic ? '' : 'הטופס לא יודע על מה לחצתי';
     });
     await step('טופס ריק', 'עכשיו אני מנסה להפיל. שולח טופס ריק.', 'הטופס עצר אותי', async () => {
-      ['name', 'phone', 'email', 'msg'].forEach(n => F[n].value = ''); const p = await submit(); return p.name && p.phone ? '' : 'הטופס נשלח ריק';
+      ['name', 'phone', 'msg'].forEach(n => F[n].value = ''); const p = await submit(); return p.name && p.phone ? '' : 'הטופס נשלח ריק';
     });
     await step('אותיות בטלפון', 'ואם רושמים אותיות במקום טלפון?', 'גם פה נעצרתי', async () => {
       await point(F.name); await type(F.name, 'ישראל'); await point(F.phone); await type(F.phone, 'אין לי'); return (await submit()).phone ? '' : 'הטופס קיבל אותיות בתור טלפון';
@@ -161,8 +190,8 @@ async function start() {
       await point(F.phone); await type(F.phone, '050-000000'); return (await submit()).phone ? '' : 'הטופס קיבל מספר חסר';
     });
     await step('מההתחלה ועד הסוף', 'ועכשיו כמו לקוח אמיתי, עד הסוף.', 'הפנייה מוכנה לוואטסאפ שלי', async () => {
-      await point(F.phone); await type(F.phone, '050-0000000'); const p = await submit(), m = message(); if (Object.keys(p).length) return 'טופס תקין נחסם';
-      sent.textContent = m; sent.classList.add('on'); return ['ישראל', '050-0000000', F.topic.value].every(x => m.includes(x)) ? '' : 'חסרים פרטים בהודעה';
+      await point(F.phone); await type(F.phone, '050-9700059'); const p = await submit(), m = message(); if (Object.keys(p).length) return 'טופס תקין נחסם';
+      sent.textContent = m; sent.classList.add('on'); return ['ישראל', '050-9700059', F.topic.value].every(x => m.includes(x)) ? '' : 'חסרים פרטים בהודעה';
     }, 2600);
     finish(results);
   } catch (e) { if (id === run) clean(); if (e !== 'stop') throw e; }

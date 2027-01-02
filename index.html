@@ -8,7 +8,7 @@
 <title>איליי סנדרוסי</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לתוכן</a>
@@ -134,16 +134,16 @@
 -->
 
 <section class="wrap contact sheet" id="contact" data-name="פרטים">
-  <div><p class="tag"><b>05</b>מתחילים מכאן</p><h2>ספרו לי<br>מה אתם צריכים.</h2><p>שם וטלפון מספיקים. בלי התחייבות.</p>
-  <p class="links"><a href="https://wa.me/972509700059" target="_blank" rel="noopener">או ישר בוואטסאפ, <span dir="ltr">050-9700059</span> <svg><use href="#arr"/></svg></a></p></div>
+  <div><p class="tag"><b>05</b>מתחילים מכאן</p><h2>ספרו לי<br>מה אתם צריכים.</h2><p>שם וטלפון מספיקים, בלי התחייבות. הפרטים ייפתחו אצלכם בוואטסאפ, ואתם רק לוחצים על שליחה.</p>
+  <p class="links"><a href="https://wa.me/972509700059" target="_blank" rel="noopener">או ישר בוואטסאפ, <span dir="ltr">050-9700059</span> <svg><use href="#arr"/></svg></a></p>
+  <div class="peek" aria-hidden="true"><b>ככה זה מגיע אליי</b><p></p></div></div>
   <form class="form" novalidate>
-    <label>איך קוראים לכם?<input name="name" aria-describedby="note" autocomplete="name" required></label>
-    <label>במה מדובר?<select name="topic"><option>שיחת היכרות</option><option>דף נחיתה</option><option>חנות אונליין</option><option>אתר עם אוטומציות</option><option>בדיקה לאתר קיים</option><option>משהו אחר</option></select></label>
-    <label>טלפון<input name="phone" aria-describedby="note" type="tel" dir="ltr" autocomplete="tel" required></label>
-    <label>מייל (לא חובה)<input name="email" aria-describedby="note" type="email" dir="ltr" autocomplete="email"></label>
-    <label class="full">כמה מילים על העסק (לא חובה)<textarea name="msg" rows="4" maxlength="1000"></textarea></label>
-    <button class="btn full" type="submit">שולחים לי בוואטסאפ <svg class="arr"><use href="#arr"/></svg></button>
-    <p class="full note" id="note" role="status"></p>
+    <div><label><span><i aria-hidden="true">*</i> איך קוראים לכם?</span><input name="name" maxlength="60" aria-describedby="e-name" autocomplete="name" required></label><small id="e-name"></small></div>
+    <div><label><span><i aria-hidden="true">*</i> טלפון</span><input name="phone" maxlength="25" aria-describedby="e-phone" type="tel" dir="ltr" autocomplete="tel" required></label><small id="e-phone"></small></div>
+    <label class="full">במה מדובר?<select name="topic"><option>שיחת היכרות</option><option>דף נחיתה</option><option>חנות אונליין</option><option>אתר עם אוטומציות</option><option>בדיקה לאתר קיים</option><option>משהו אחר</option></select></label>
+    <div class="full"><label>כמה מילים על מה שאתם צריכים<textarea name="msg" aria-describedby="e-msg" rows="4" maxlength="1000"></textarea></label><small id="e-msg"></small></div>
+    <button class="btn full" type="submit">ממשיכים לוואטסאפ <svg class="arr"><use href="#arr"/></svg></button>
+    <p class="full note" role="status"></p>
   </form>
 </section>
 
@@ -163,7 +163,7 @@
     <p><a href="#start">מסלולים</a><a href="#about">עליי</a><a href="#guides">מדריכים</a><a href="#contact">פרטים</a></p>
     <p><a class="btn dark small" href="https://www.instagram.com/ilaybuilds/" target="_blank" rel="noopener">Instagram</a><a class="btn small" href="https://wa.me/972509700059" target="_blank" rel="noopener">WhatsApp</a></p>
   </div>
-  <p class="end">© 2026 איליי סנדרוסי</p>
+  <p class="end">© 2027 איליי סנדרוסי</p>
 </footer>
 
 <a class="wa" href="https://wa.me/972509700059" target="_blank" rel="noopener" aria-label="דברו איתי בוואטסאפ"><span class="head"><span class="me" data-pose="wave"></span></span><span><b>יש שאלה?</b>אני בוואטסאפ</span></a>
@@ -185,6 +185,6 @@
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
