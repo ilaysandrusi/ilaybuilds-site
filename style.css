@@ -116,6 +116,7 @@ input:checked+.sw{background:var(--fill)}input:checked+.sw:after{transform:trans
 .said h2{margin-bottom:18px}.said>p:not(.tag){margin-bottom:14px;color:#5f4a44}
 .js .said{opacity:0;transform:translateY(14px);transition:.7s var(--ease)}.js .talk.on .said{opacity:1;transform:none}.talk.on .dots{opacity:0}
 .links{display:flex;flex-wrap:wrap;gap:6px 22px}.links a{display:inline-flex;align-items:center;gap:7px;min-height:44px;border-bottom:1.5px solid rgba(229,72,42,.35);font-size:15px;color:var(--ink)}@media(hover:hover) and (pointer:fine){.links a:hover{border-color:var(--accent);color:var(--deep)}}.links svg{font-size:17px}
+.said p:not(.tag){text-wrap:pretty}
 /* מדריכים */
 .blob{background:#ffe3d2;border-radius:60px 130px 60px 130px/40px 26px 40px 26px;padding:72px 0}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
