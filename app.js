@@ -74,7 +74,7 @@ size(); addEventListener('resize', size); rain();
 (function loop() { if (!paused && seen.has($('.c3 .me'))) rain(); requestAnimationFrame(loop); })();
 
 /* הופעה בגלילה */
-$$('.card,.post,.start h2,.guides .row,.video>*,.follow .wrap>*:not(.phone),.contact>*,.portrait').forEach((el, i) => { el.classList.add('rv'); if (el.matches('.card,.post')) el.style.setProperty('--rd', `${(i % 3) * .08}s`); });
+$$('.card,.post,.start h2,.guides .row,.follow .wrap>*:not(.phone),.contact>*,.portrait').forEach((el, i) => { el.classList.add('rv'); if (el.matches('.card,.post')) el.style.setProperty('--rd', `${(i % 3) * .08}s`); });
 const show = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; show.unobserve(e.target); if (e.target.matches('.talk')) setTimeout(() => e.target.classList.add('on'), still.matches ? 0 : 1100); else { e.target.classList.add('on'); setTimeout(() => e.target.classList.remove('rv', 'on'), 1300); } }), { threshold: .12 });
 $$('.rv,.talk').forEach(el => show.observe(el));
 // כפתור הוואטסאפ: במחשב מופיע אחרי הפתיחה. בטלפון רק כשגוללים למעלה, ולא ליד הטופס והסיום, שם כבר יש קישור לוואטסאפ

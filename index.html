@@ -8,7 +8,7 @@
 <title>איליי סנדרוסי</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#start">דילוג לתוכן</a>
@@ -20,7 +20,6 @@
     <a href="#start">מסלולים</a>
     <a href="#about">עליי</a>
     <a href="#guides">מדריכים</a>
-    <a href="#video">וידאו</a>
     <a href="#contact">פרטים</a>
   </nav>
   <a class="btn small" href="#contact" data-topic="שיחת היכרות">דברו איתי <svg class="arr"><use href="#arr"/></svg></a>
@@ -99,9 +98,12 @@
     <div class="row"><div><p class="tag"><b>03</b>למי שאוהב להבין</p><h2>ניסיתי, טעיתי, רשמתי.</h2></div>
     <a class="btn ghost" href="https://ilaysandrusi.github.io/ilay_sandrusi_website/blog/" target="_blank" rel="noopener">לבלוג <svg class="arr"><use href="#arr"/></svg></a></div>
     <div class="posts">
-      <a class="post" href="https://ilaysandrusi.github.io/ilay_sandrusi_website/blog/heygen-avatar/" target="_blank" rel="noopener">
-        <div class="pic"><div class="twins"><div class="me" data-pose="idle"></div><div class="me" data-pose="idle"></div></div></div>
-        <div class="txt"><small>HeyGen</small><h3>איך בניתי כפיל שמדבר במקומי</h3><p>שלוש דקות של צילום בפלאפון, ומאז אני כותב והוא מדבר. כל השלבים, אחד אחרי השני.</p><em>מדריך כתוב + וידאו <svg><use href="#arr"/></svg></em></div></a>
+      <article class="post feat">
+        <div class="player"><video controls playsinline preload="none" src="assets/img/guide.mp4" aria-label="סרטון: איך בניתי כפיל שמדבר במקומי"></video>
+          <button class="cover" type="button" aria-label="הפעלת הסרטון"><span class="play"><svg><use href="#play"/></svg></span><span class="twins"><span class="me" data-pose="idle"></span><span class="me" data-pose="idle"></span></span></button></div>
+        <div class="txt"><small>HeyGen · דקה וחצי, עם מוזיקה</small><h3>איך בניתי כפיל שמדבר במקומי</h3><p>שלוש דקות של צילום בפלאפון, ומאז אני כותב והוא מדבר. בסרטון רואים את כל השלבים לפי הסדר.</p>
+          <a class="btn dark" href="https://ilaysandrusi.github.io/ilay_sandrusi_website/blog/heygen-avatar/" target="_blank" rel="noopener">למדריך הכתוב</a>
+          <small class="credit" dir="ltr">Music: “Local Forecast – Elevator”, Kevin MacLeod (incompetech.com), CC BY 4.0</small></div></article>
       <a class="post" href="https://www.instagram.com/reel/DgTaxPvJm0n/" target="_blank" rel="noopener">
         <div class="pic"><div class="four"><i class="ic l-claude"></i><i class="ic l-grok"></i><img src="assets/logos/heygen.png" alt=""><img src="assets/logos/plansflow.svg" alt=""></div></div>
         <div class="txt"><small>AI</small><h3>ארבעה כלים שהייתי מתחיל איתם היום</h3><p>Claude, גרוק בוט, HeyGen ו־PlansFlow, ומה כל אחד נותן.</p><em>ריל · 85 שניות <svg><use href="#arr"/></svg></em></div></a>
@@ -112,17 +114,7 @@
   </div>
 </section>
 
-<section class="wrap video" id="video" data-name="וידאו">
-  <div><p class="kicker"><svg><use href="#play"/></svg>דקה וחצי, עם מוזיקה</p>
-  <h2>הכפיל שלי, מסך אחרי מסך</h2>
-  <p>כל המסכים של HeyGen לפי הסדר, מהכניסה לאתר ועד הסרטון הראשון.</p>
-  <a class="btn dark" href="https://ilaysandrusi.github.io/ilay_sandrusi_website/blog/heygen-avatar/" target="_blank" rel="noopener">למדריך הכתוב</a></div>
-  <div class="player"><video controls playsinline preload="none" src="assets/img/guide.mp4" aria-label="מדריך HeyGen"></video>
-    <button class="cover" type="button" aria-label="הפעלת הסרטון"><span class="play"><svg><use href="#play"/></svg></span><span class="me" data-pose="laptop"></span></button>
-    <small dir="ltr">Music: “Local Forecast – Elevator”, Kevin MacLeod (incompetech.com), CC BY 4.0</small></div>
-</section>
-
-<section class="blob follow" id="follow" data-name="העמוד">
+<section class="follow" id="follow" data-name="העמוד">
   <div class="wrap">
     <div><p class="tag"><b>04</b>בואו לראות מקרוב</p><h2>מה שאני לומד,<br>עולה לעמוד.</h2><p>כלים שבדקתי, אתרים שאני בונה, ומה יצא מזה באמת. הכול בעברית פשוטה.</p>
     <a class="btn" href="https://www.instagram.com/ilaybuilds/" target="_blank" rel="noopener">לעמוד באינסטגרם <svg class="arr"><use href="#arr"/></svg></a></div>
@@ -167,7 +159,7 @@
 <footer>
   <div class="wrap">
     <a class="logo" href="#top"><b>איליי<i>.</i></b><small dir="ltr">ILAYBUILDS</small></a>
-    <p><a href="#start">מסלולים</a><a href="#about">עליי</a><a href="#guides">מדריכים</a><a href="#video">וידאו</a><a href="#contact">פרטים</a></p>
+    <p><a href="#start">מסלולים</a><a href="#about">עליי</a><a href="#guides">מדריכים</a><a href="#contact">פרטים</a></p>
     <p><a class="btn dark small" href="https://www.instagram.com/ilaybuilds/" target="_blank" rel="noopener">Instagram</a><a class="btn small" href="https://wa.me/972509700059" target="_blank" rel="noopener">WhatsApp</a></p>
   </div>
   <p class="end">© 2026 איליי סנדרוסי</p>
@@ -192,6 +184,6 @@
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
