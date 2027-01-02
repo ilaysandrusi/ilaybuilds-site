@@ -40,7 +40,7 @@ const askInput = $('.ask-box input'), askBtn = $('.ask-box button');
 askInput.oninput = () => askBtn.disabled = !askInput.value.trim();
 function route(text, chip) {
   if (/מדריכ|ללמוד|HeyGen/i.test(text)) return go($('#guides'));
-  form.topic.value = /חנות|מוצר|סליקה/.test(text) ? 'חנות אונליין' : /נחיתה/.test(text) ? 'דף נחיתה' : /אוטומצ|וואטסאפ|חיבור/.test(text) ? 'אתר עם אוטומציות' : 'משהו אחר';
+  form.topic.value = /[לתי]בדוק|בדיקה ל|בדיקת ה?(אתר|חנות|מערכת)|באג|תקלות/.test(text) ? 'בדיקה לאתר קיים' : /חנות|מוצר|סליקה/.test(text) ? 'חנות אונליין' : /נחיתה/.test(text) ? 'דף נחיתה' : /אוטומצ|וואטסאפ|חיבור/.test(text) ? 'אתר עם אוטומציות' : 'משהו אחר';
   if (!chip) form.msg.value = text; go($('#contact'));
 }
 $('.ask-box').onsubmit = e => { e.preventDefault(); const t = askInput.value.trim(); if (t) route(t); };
@@ -56,7 +56,7 @@ function problems(show) {
   if (show) { ['name', 'phone', 'email'].forEach(n => form.elements[n].setAttribute('aria-invalid', !!p[n])); note.textContent = Object.values(p).join(' '); }
   return p;
 }
-const message = () => ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['מה בונים', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => val(n)).map(([t, n]) => `${t}: ${val(n)}`)].join('\n');
+const message = () => ['היי איליי, הגעתי מהאתר.', ...[['שם', 'name'], ['טלפון', 'phone'], ['במה מדובר', 'topic'], ['מייל', 'email'], ['על העסק', 'msg']].filter(([, n]) => val(n)).map(([t, n]) => `${t}: ${val(n)}`)].join('\n');
 
 /* הטופס פותח וואטסאפ עם הפרטים כתובים. שום דבר לא נשמר באתר, והלקוח לוחץ שם על שליחה */
 form.onsubmit = e => { e.preventDefault();
@@ -65,10 +65,6 @@ form.onsubmit = e => { e.preventDefault();
   const again = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'לא נפתח? לחצו כאן' });
   note.replaceChildren('הפרטים מחכים לכם בוואטסאפ. נשאר רק ללחוץ שם על שליחה. ', again);
   const tab = window.open(url, '_blank'); if (tab) tab.opener = null; else location.href = url; };
-
-/* פס רץ */
-const items = ['כפתורים', 'טפסים', 'קישורים', 'מסכים', 'נראות'];
-$('.track').innerHTML = [0, 1].map(k => `<div style="display:flex"${k ? ' aria-hidden="true"' : ''}>${[...items, ...items].map((t, i) => `<span${i >= items.length ? ' aria-hidden="true"' : ''}>${t}</span>`).join('')}</div>`).join('');
 
 /* גשם של בדיקות בכרטיס האוטומציות */
 const cv = $('.c3 canvas'), cx = cv.getContext('2d'), G = '✓אבגדהו0123456789✓זחטיכלמ'; let cols = [];
@@ -104,7 +100,7 @@ const isUrl = u => { try { return !!new URL(u); } catch { return false; } };
 function cut(win) {
   const d = win.document, W = d.documentElement.clientWidth;
   if (d.documentElement.scrollWidth > W + 1) return 'העמוד רחב מהמסך';
-  const el = $$('main :is(h2,h3,p,label,.btn,.w)', d).find(e => { if (e.closest('.strip')) return false; const g = d.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); });
+  const el = $$('main :is(h2,h3,p,label,.btn,.w)', d).find(e => { const g = d.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); });
   return el ? `"${el.innerText.trim().split("\n")[0]}" נחתך בצד` : '';
 }
 function clean() {
